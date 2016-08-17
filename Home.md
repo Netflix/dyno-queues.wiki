@@ -1,4 +1,3 @@
-# Introduction
 dyno-queues provides queue recipe on top of Dynomite.  Current implementation supports Redis based Dynomite cluster.
 The recipe is designed to provide the following features:
 * Distributed
