@@ -4,6 +4,8 @@
 ## Maven
 `
   <groupId>com.netflix.dyno-queues</groupId>
+
   <artifactId>dyno-queues-redis</artifactId>
+
   <version>1.0.0</version>
 `
