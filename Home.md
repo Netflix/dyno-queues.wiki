@@ -11,3 +11,10 @@ The recipe is designed to provide the following features:
 For a detailed introduction to the recipe read the tech blog:
 http://techblog.netflix.com/2016/08/distributed-delay-queues-based-on.html
 
+# Dependencies
+## Gradle
+`compile 'com.netflix.dyno-queues:dyno-queues-redis:latest.release'`
+
+#API documentation
+https://netflix.github.io/dyno-queues/javadoc/index.html
+
