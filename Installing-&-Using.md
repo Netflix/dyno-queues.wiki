@@ -10,6 +10,7 @@ When configuring the queues, [ShardSupplier](https://github.com/Netflix/dyno-que
 See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/DynoShardSupplier.java) and [RedisQueues](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/RedisQueues.java) for a reference implementation that uses Dynomite host supplier to determine the shards.
 
 ## Initializing queues
+Sample init code, we have been using.
 
     		DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(clusterName)
 				.withDiscoveryClient(discoveryClient).build();
