@@ -9,6 +9,34 @@ When configuring the queues, [ShardSupplier](https://github.com/Netflix/dyno-que
 ## Reference Implementation of ShardSupplier
 See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/DynoShardSupplier.java) and [RedisQueues](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/RedisQueues.java) for a reference implementation that uses Dynomite host supplier to determine the shards.
 
+    DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(config.getAppId()).withDynomiteClusterName(cluster)
+				.withDiscoveryClient(dc).build();
+
+		this.dynoClient = dyno;
+
+		this.dynoClientRead = new DynoJedisClient.Builder().withApplicationName(config.getAppId()).withDynomiteClusterName(cluster)
+				.withHostSupplier(new EurekaHostsSupplier(cluster, dc) {
+
+					@Override
+					public List<Host> getHosts() {
+						List<Host> hosts = super.getHosts();
+						hosts.forEach(host -> host.setPort(22122));
+						return hosts;
+					}
+
+				}).withPort(22122).withCPConfig(new ConnectionPoolConfigurationImpl(config.getAppId()+"read").setPort(22122)).build();
+
+		String region = config.getRegion();
+		String localDC = config.getAvailabilityZone();
+		
+		if(localDC == null) { 
+			throw new Error("Availability zone is not defined.  Ensure Configuration.getAvailabilityZone() returns a non-null and non-empty value.");
+		}
+		
+		localDC = localDC.replaceAll(region, "");
+		this.ss = new DynoShardSupplier(dyno.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
+    
+
 ## Deployment Considerations
 Messages from the queue are polled only from the current shard, so it is required that you have at-least 1 server serving the queue per availability zone.
 
