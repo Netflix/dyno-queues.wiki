@@ -6,6 +6,7 @@ In a distributed environment, we rely on the DC_QUORUM_SAFE consistency offered 
 Queues are sharded based on the availability zone. When pushing an element to the queue, the shard is determined based on round robin. This will ensure eventually all the shards are balanced. 
 When configuring the queues, [ShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-core/src/main/java/com/netflix/dyno/queues/ShardSupplier.java) determines the number of available shards and current shard.  
 
+## Reference Implementation of ShardSupplier
 See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/DynoShardSupplier.java) and [RedisQueues](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/RedisQueues.java) for a reference implementation that uses Dynomite host supplier to determine the shards.
 
 ## Deployment Considerations
