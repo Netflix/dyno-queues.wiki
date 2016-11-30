@@ -9,12 +9,12 @@ When configuring the queues, [ShardSupplier](https://github.com/Netflix/dyno-que
 ## Reference Implementation of ShardSupplier
 See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/DynoShardSupplier.java) and [RedisQueues](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/RedisQueues.java) for a reference implementation that uses Dynomite host supplier to determine the shards.
 
-    DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(config.getAppId()).withDynomiteClusterName(cluster)
-				.withDiscoveryClient(dc).build();
+    		DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(clusterName)
+				.withDiscoveryClient(discoveryClient).build();
 
 		this.dynoClient = dyno;
 
-		this.dynoClientRead = new DynoJedisClient.Builder().withApplicationName(config.getAppId()).withDynomiteClusterName(cluster)
+		this.dynoClientRead = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(clusterName)
 				.withHostSupplier(new EurekaHostsSupplier(cluster, dc) {
 
 					@Override
@@ -24,17 +24,15 @@ See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-que
 						return hosts;
 					}
 
-				}).withPort(22122).withCPConfig(new ConnectionPoolConfigurationImpl(config.getAppId()+"read").setPort(22122)).build();
+				}).withPort(22122).withCPConfig(new ConnectionPoolConfigurationImpl(clusterName+"read").setPort(22122)).build();
 
 		String region = config.getRegion();
 		String localDC = config.getAvailabilityZone();
-		
-		if(localDC == null) { 
-			throw new Error("Availability zone is not defined.  Ensure Configuration.getAvailabilityZone() returns a non-null and non-empty value.");
-		}
-		
 		localDC = localDC.replaceAll(region, "");
-		this.ss = new DynoShardSupplier(dyno.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
+		DynoShardSupplier ss = new DynoShardSupplier(dyno.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
+		int dynoThreadCount = 20;
+		RedisQueues queues = new RedisQueues(dynoClient, dynoClientRead, "queues", ss, 60_000, 60_000, dynoThreadCount);
+
     
 
 ## Deployment Considerations
