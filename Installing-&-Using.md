@@ -15,7 +15,8 @@ See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-que
 				.withDiscoveryClient(discoveryClient).build();
 
 		this.dynoClient = dyno;
-
+		
+		//For the reads, we connect directly to the Redis instance - essentially asking for non-quorum reads.
 		this.dynoClientRead = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(clusterName)
 				.withHostSupplier(new EurekaHostsSupplier(cluster, dc) {
 
@@ -28,13 +29,15 @@ See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-que
 
 				}).withPort(22122).withCPConfig(new ConnectionPoolConfigurationImpl(clusterName+"read").setPort(22122)).build();
 
+		//The below logic works for the AWS based instances where the region and rack have specific schemes, but you might want to update this to match your deployment.
 		String region = config.getRegion();
 		String localDC = config.getAvailabilityZone();
 		localDC = localDC.replaceAll(region, "");
 		DynoShardSupplier ss = new DynoShardSupplier(dyno.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
 		int dynoThreadCount = 20;
-		RedisQueues queues = new RedisQueues(dynoClient, dynoClientRead, "queues", ss, 60_000, 60_000, dynoThreadCount);
-
+		String prefix = "my_queues";		//prefix is used to separate the redis keys from different instances.  Useful when sharing a Dynomite cluster
+		RedisQueues queues = new RedisQueues(dynoClient, dynoClientRead, prefix, ss, 60_000, 60_000, dynoThreadCount);
+    
     
 
 ## Deployment Considerations
