@@ -9,41 +9,42 @@ When configuring the queues, [ShardSupplier](https://github.com/Netflix/dyno-que
 ## Reference Implementation of ShardSupplier
 See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/DynoShardSupplier.java) and [RedisQueues](https://github.com/Netflix/dyno-queues/blob/dev/dyno-queues-redis/src/main/java/com/netflix/dyno/queues/redis/RedisQueues.java) for a reference implementation that uses Dynomite host supplier to determine the shards.
 
-## Initializing queues
-Sample init code, we have been using.
-
-    		DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(clusterName)
-				.withDiscoveryClient(discoveryClient).build();
-
-		this.dynoClient = dyno;
-		
-		//For the reads, we connect directly to the Redis instance - essentially asking for non-quorum reads.
-		this.dynoClientRead = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(clusterName)
-				.withHostSupplier(new EurekaHostsSupplier(cluster, dc) {
-
-					@Override
-					public List<Host> getHosts() {
-						List<Host> hosts = super.getHosts();
-						hosts.forEach(host -> host.setPort(22122));
-						return hosts;
-					}
-
-				}).withPort(22122).withCPConfig(new ConnectionPoolConfigurationImpl(clusterName+"read").setPort(22122)).build();
-
-		//The below logic works for the AWS based instances where the region and rack have specific schemes, but you might want to update this to match your deployment.
-		String region = config.getRegion();
-		String localDC = config.getAvailabilityZone();
-		localDC = localDC.replaceAll(region, "");
-		DynoShardSupplier ss = new DynoShardSupplier(dyno.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
-		int dynoThreadCount = 20;
-		String prefix = "my_queues";		//prefix is used to separate the redis keys from different instances.  Useful when sharing a Dynomite cluster
-		RedisQueues queues = new RedisQueues(dynoClient, dynoClientRead, prefix, ss, 60_000, 60_000, dynoThreadCount);
-    
-    
-
 ## Deployment Considerations
 Messages from the queue are polled only from the current shard, so it is required that you have at-least 1 server serving the queue per availability zone.
 
 #APIs
 https://netflix.github.io/dyno-queues/javadoc/com/netflix/dyno/queues/DynoQueue.html
+
+#Sample 
+    		
+		//Initialize the connection to dynomite
+		DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(cluster).withDiscoveryClient(dc).build();
+
+		this.dynoClient = dyno;
+		this.dynoClientRead = dyno;
+
+		String region = "us-east-1";		//System.getProperty(" EC2_REGION")
+		String localDC = "us-east-1d";		//System.getProperty(" EC2_AVAILABILITY_ZONE")
+
+		localDC = localDC.replaceAll(region, "");
+		DynoShardSupplier ss = new DynoShardSupplier(dyno.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
+		
+		//Create the RedisQueues
+		RedisQueues queues = new RedisQueues(dynoClient, dynoClientRead, prefix, ss, 60_000, 60_000, dynoThreadCount);
+		
+		//Get the queue instance
+		String queueName = "my_test_queue";
+		DynoQueue queue = queues.get(queueName);
+		
+		//Use the queue
+		Message msg = new Message("id1", "message payload");
+		queue.push(Arrays.asList(msg));
+		
+		//poll for the message
+		int count = 10;
+		//queue.pop is supports long polling, which essentially waits for until a given time (1 second in the below example) if there are no messages in queue
+		//If there are messages in the queue already, the call will return "immediately"
+		List<Message> polled = queue.pop(count, 1, TimeUnit.SECONDS);
+		
+    
 
