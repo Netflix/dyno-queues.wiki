@@ -1,4 +1,4 @@
-dyno-queues provides queue recipe on top of [Dynomite](https://github.com/Netflix/dynomite).  Current implementation supports Redis based Dynomite cluster.
+Dyno-queues provides a Java-based queue recipe on top of [Dynomite](https://github.com/Netflix/dynomite).  Current implementation supports RESP ([REdis](https://redis.io/) Serialization Protocol) based Dynomite cluster.
 The recipe is designed to provide the following features:
 * Distributed
 * No external locks (e.g. Zookeeper locks)
