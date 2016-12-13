@@ -20,8 +20,10 @@ Messages from the queue are polled only from the current shard, so it is require
 https://netflix.github.io/dyno-queues/javadoc/com/netflix/dyno/queues/DynoQueue.html
 
 ##Example Usage
-    		//Imports
-                import com.netflix.dyno.queues.redis.DynoJedisClient;
+        //Imports
+        import com.netflix.dyno.queues.redis.DynoJedisClient;
+        
+        
 		//Initialize the connection to dynomite
 		DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(cluster).withDiscoveryClient(dc).build();
 		
@@ -67,3 +69,5 @@ https://netflix.github.io/dyno-queues/javadoc/com/netflix/dyno/queues/DynoQueue.
 		
     
 
+
+          
