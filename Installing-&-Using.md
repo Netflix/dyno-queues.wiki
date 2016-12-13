@@ -1,6 +1,10 @@
 ## Pre-requisites
 dyno-queues are built on top of Dynomite so a cluster needs to be installed / provisioned.
-In a distributed environment, we rely on the DC_QUORUM_SAFE consistency offered by dynomite to ensure the writes are done with full DC quorum.
+In a distributed environment, we rely on the DC_QUORUM_SAFE consistency offered by dynomite to ensure the writes are done ith full DC quorum.
+
+## Dependencies
+* [Dyno](https://github.com/Netflix/dyno) client version 1.4.7 
+* JDK 1.8+
 
 ## Configuring Queues
 Queues are sharded based on the availability zone. When pushing an element to the queue, the shard is determined based on round robin. This will ensure eventually all the shards are balanced. 
@@ -12,16 +16,30 @@ See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-que
 ## Deployment Considerations
 Messages from the queue are polled only from the current shard, so it is required that you have at-least 1 server serving the queue per availability zone.
 
-#APIs
+##APIs
 https://netflix.github.io/dyno-queues/javadoc/com/netflix/dyno/queues/DynoQueue.html
 
-#Sample 
+##Example Usage
     		
 		//Initialize the connection to dynomite
 		DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(cluster).withDiscoveryClient(dc).build();
+		
+		//read connection - this connection uses underlying redis port
+		DynoJedisClient dynoClientRead = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(cluster)
+				.withHostSupplier(new EurekaHostsSupplier(cluster, dc) {
+
+					@Override
+					public List<Host> getHosts() {
+						List<Host> hosts = super.getHosts();
+						hosts.forEach(host -> host.setPort(22122));
+						return hosts;
+					}
+
+				}).withPort(22122).withCPConfig(new ConnectionPoolConfigurationImpl(appName + "read").setPort(22122)).build();
+
 
 		this.dynoClient = dyno;
-		this.dynoClientRead = dyno;
+
 
 		String region = "us-east-1";		//System.getProperty(" EC2_REGION")
 		String localDC = "us-east-1d";		//System.getProperty(" EC2_AVAILABILITY_ZONE")
