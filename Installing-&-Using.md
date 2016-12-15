@@ -25,23 +25,7 @@ https://netflix.github.io/dyno-queues/javadoc/com/netflix/dyno/queues/DynoQueue.
         
         
 		//Initialize the connection to dynomite
-		DynoJedisClient dyno = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(cluster).withDiscoveryClient(dc).build();
-		
-		//read connection - this connection uses underlying redis port
-		DynoJedisClient dynoClientRead = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(cluster)
-				.withHostSupplier(new EurekaHostsSupplier(cluster, dc) {
-
-					@Override
-					public List<Host> getHosts() {
-						List<Host> hosts = super.getHosts();
-						hosts.forEach(host -> host.setPort(22122));
-						return hosts;
-					}
-
-				}).withPort(22122).withCPConfig(new ConnectionPoolConfigurationImpl(appName + "read").setPort(22122)).build();
-
-
-		this.dynoClient = dyno;
+		DynoJedisClient dynoClient = new DynoJedisClient.Builder().withApplicationName(appName).withDynomiteClusterName(cluster).withDiscoveryClient(dc).build();
 
 
 		String region = "us-east-1";		//System.getProperty(" EC2_REGION")
@@ -51,7 +35,7 @@ https://netflix.github.io/dyno-queues/javadoc/com/netflix/dyno/queues/DynoQueue.
 		DynoShardSupplier ss = new DynoShardSupplier(dyno.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
 		
 		//Create the RedisQueues
-		RedisQueues queues = new RedisQueues(dynoClient, dynoClientRead, prefix, ss, 60_000, 60_000, dynoThreadCount);
+		RedisQueues queues = new RedisQueues(dynoClient, dynoClient, prefix, ss, 60_000, 60_000, dynoThreadCount);
 		
 		//Get the queue instance
 		String queueName = "my_test_queue";
