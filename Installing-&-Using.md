@@ -32,7 +32,7 @@ https://netflix.github.io/dyno-queues/javadoc/com/netflix/dyno/queues/DynoQueue.
 		String localDC = "us-east-1d";		//System.getProperty(" EC2_AVAILABILITY_ZONE")
 
 		localDC = localDC.replaceAll(region, "");
-		DynoShardSupplier ss = new DynoShardSupplier(dyno.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
+		DynoShardSupplier ss = new DynoShardSupplier(dynoClient.getConnPool().getConfiguration().getHostSupplier(), region, localDC);
 		
 		//Create the RedisQueues
 		RedisQueues queues = new RedisQueues(dynoClient, dynoClient, prefix, ss, 60_000, 60_000, dynoThreadCount);
