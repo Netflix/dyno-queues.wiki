@@ -16,10 +16,10 @@ See [DynoShardSupplier](https://github.com/Netflix/dyno-queues/blob/dev/dyno-que
 ## Deployment Considerations
 Messages from the queue are polled only from the current shard, so it is required that you have at-least 1 server serving the queue per availability zone.
 
-##APIs
+## APIs
 https://netflix.github.io/dyno-queues/javadoc/com/netflix/dyno/queues/DynoQueue.html
 
-##Example Usage
+## Example Usage
         //Imports
         import com.netflix.dyno.queues.redis.DynoJedisClient;
         
